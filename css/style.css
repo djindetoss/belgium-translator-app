@@ -209,6 +209,40 @@ main {
   cursor: pointer;
 }
 
+.quick-phrases {
+  margin-top: 4px;
+}
+
+.quick-phrases-label {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #777;
+}
+
+.quick-phrases-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-phrase-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: white;
+  color: var(--accent);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.quick-phrase-chip:active {
+  background: var(--accent);
+  color: white;
+}
+
 .error-banner {
   background: #fde8e6;
   color: var(--danger);
@@ -297,6 +331,18 @@ main {
   font-size: 1rem;
   font-weight: 600;
   margin-top: 2px;
+}
+
+.history-share-btn {
+  margin-top: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  color: #555;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .history-empty {

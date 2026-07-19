@@ -20,6 +20,7 @@
   const quotaBanner = document.getElementById('quotaBanner');
   const historyList = document.getElementById('historyList');
   const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+  const quickPhrasesList = document.getElementById('quickPhrasesList');
 
   const synthesizer = new SpeechSynthesizer();
 
@@ -58,6 +59,18 @@
       li.appendChild(meta);
       li.appendChild(source);
       li.appendChild(translation);
+
+      if (navigator.share) {
+        const shareBtn = document.createElement('button');
+        shareBtn.className = 'history-share-btn';
+        shareBtn.type = 'button';
+        shareBtn.textContent = '📤 Share';
+        shareBtn.addEventListener('click', () => {
+          navigator.share({ text: `${item.source} → ${item.translation}` }).catch(() => {});
+        });
+        li.appendChild(shareBtn);
+      }
+
       historyList.appendChild(li);
     });
   }
@@ -89,6 +102,40 @@
     showError._timer = setTimeout(() => errorBanner.classList.add('hidden'), 5000);
   }
 
+  function displayResult(source, translation, targetLang) {
+    sourceText.textContent = source;
+    translationText.textContent = translation;
+    state.lastTranslation = translation;
+    state.lastTargetLang = targetLang;
+    listenBtn.classList.remove('hidden');
+
+    HistoryManager.add({ mode: state.mode, source, translation });
+    renderHistory();
+
+    if (state.mode === 'en-fr' && autoPlayToggle.checked) {
+      synthesizer.speak(translation, targetLang);
+    }
+  }
+
+  function useQuickPhrase(phrase) {
+    const { target } = langsForMode(state.mode);
+    const source = state.mode === 'fr-en' ? phrase.fr : phrase.en;
+    const translation = state.mode === 'fr-en' ? phrase.en : phrase.fr;
+    displayResult(source, translation, target);
+  }
+
+  function renderQuickPhrases() {
+    quickPhrasesList.innerHTML = '';
+    QUICK_PHRASES.forEach((phrase) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'quick-phrase-chip';
+      chip.textContent = state.mode === 'fr-en' ? phrase.fr : phrase.en;
+      chip.addEventListener('click', () => useQuickPhrase(phrase));
+      quickPhrasesList.appendChild(chip);
+    });
+  }
+
   async function runTranslation(text) {
     if (!text || !text.trim()) return;
 
@@ -105,19 +152,9 @@
     const { source, target } = langsForMode(state.mode);
     try {
       const translation = await translateText(text.trim(), source, target);
-      translationText.textContent = translation;
-      state.lastTranslation = translation;
-      state.lastTargetLang = target;
-      listenBtn.classList.remove('hidden');
-
       QuotaManager.increment();
       updateQuotaBanner();
-      HistoryManager.add({ mode: state.mode, source: text.trim(), translation });
-      renderHistory();
-
-      if (state.mode === 'en-fr' && autoPlayToggle.checked) {
-        synthesizer.speak(translation, target);
-      }
+      displayResult(text.trim(), translation, target);
     } catch (err) {
       if (err.message === 'OFFLINE' || err.message === 'NETWORK_ERROR') {
         showError('No internet connection — please try again.');
@@ -169,6 +206,7 @@
     listenBtn.classList.add('hidden');
     state.lastTranslation = '';
     autoPlayLabel.classList.toggle('hidden', state.mode !== 'en-fr');
+    renderQuickPhrases();
   }
 
   modeToggleBtn.addEventListener('click', () => {
