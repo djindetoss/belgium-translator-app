@@ -25,6 +25,13 @@
     <div class="zone translation-zone">
       <p class="zone-label">Translation</p>
       <p id="translationText" class="zone-text">—</p>
+      <div class="translation-actions">
+        <button id="listenBtn" class="listen-btn hidden" type="button">🔊 Listen</button>
+        <label id="autoPlayLabel" class="auto-play-label hidden">
+          <input id="autoPlayToggle" type="checkbox" checked />
+          Auto-play translation
+        </label>
+      </div>
     </div>
 
     <div class="mic-row">
@@ -41,6 +48,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/speech-recognition.js"></script>
+  <script src="js/speech-synthesis.js"></script>
   <script src="js/translate.js"></script>
   <script src="js/app.js"></script>
 </body>

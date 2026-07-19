@@ -2,6 +2,8 @@
   const state = {
     mode: 'fr-en', // 'fr-en' or 'en-fr'
     isListening: false,
+    lastTranslation: '',
+    lastTargetLang: '',
   };
 
   const modeToggleBtn = document.getElementById('modeToggle');
@@ -12,6 +14,11 @@
   const translationText = document.getElementById('translationText');
   const listeningIndicator = document.getElementById('listeningIndicator');
   const errorBanner = document.getElementById('errorBanner');
+  const listenBtn = document.getElementById('listenBtn');
+  const autoPlayLabel = document.getElementById('autoPlayLabel');
+  const autoPlayToggle = document.getElementById('autoPlayToggle');
+
+  const synthesizer = new SpeechSynthesizer();
 
   function langsForMode(mode) {
     return mode === 'fr-en'
@@ -30,11 +37,20 @@
     if (!text || !text.trim()) return;
     sourceText.textContent = text;
     translationText.textContent = '…';
+    listenBtn.classList.add('hidden');
+    state.lastTranslation = '';
 
     const { source, target } = langsForMode(state.mode);
     try {
       const translation = await translateText(text.trim(), source, target);
       translationText.textContent = translation;
+      state.lastTranslation = translation;
+      state.lastTargetLang = target;
+      listenBtn.classList.remove('hidden');
+
+      if (state.mode === 'en-fr' && autoPlayToggle.checked) {
+        synthesizer.speak(translation, target);
+      }
     } catch (err) {
       if (err.message === 'OFFLINE' || err.message === 'NETWORK_ERROR') {
         showError('No internet connection — please try again.');
@@ -83,12 +99,22 @@
     recognizer.setLang(source);
     sourceText.textContent = '—';
     translationText.textContent = '—';
+    listenBtn.classList.add('hidden');
+    state.lastTranslation = '';
+    autoPlayLabel.classList.toggle('hidden', state.mode !== 'en-fr');
   }
 
   modeToggleBtn.addEventListener('click', () => {
     if (state.isListening) recognizer.stop();
+    synthesizer.stop();
     state.mode = state.mode === 'fr-en' ? 'en-fr' : 'fr-en';
     updateModeUI();
+  });
+
+  listenBtn.addEventListener('click', () => {
+    if (state.lastTranslation) {
+      synthesizer.speak(state.lastTranslation, state.lastTargetLang);
+    }
   });
 
   micBtn.addEventListener('click', () => {

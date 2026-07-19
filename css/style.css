@@ -128,8 +128,15 @@ main {
   font-weight: 600;
 }
 
-.listen-btn {
+.translation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 10px;
+}
+
+.listen-btn {
   min-height: 44px;
   padding: 10px 16px;
   border: none;
@@ -138,6 +145,20 @@ main {
   color: white;
   font-size: 1rem;
   cursor: pointer;
+}
+
+.auto-play-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #444;
+  min-height: 44px;
+}
+
+.auto-play-label input {
+  width: 22px;
+  height: 22px;
 }
 
 .mic-row {
