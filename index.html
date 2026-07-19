@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <title>Belgium Translator</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <h1>Belgium Translator</h1>
+    <button id="modeToggle" class="mode-toggle" type="button">🇫🇷 → 🇬🇧</button>
+  </header>
+
+  <main>
+    <div id="listeningIndicator" class="listening-indicator hidden">
+      <span class="dot"></span> Listening…
+    </div>
+
+    <div class="zone source-zone">
+      <p class="zone-label">Source</p>
+      <p id="sourceText" class="zone-text">—</p>
+    </div>
+
+    <div class="zone translation-zone">
+      <p class="zone-label">Translation</p>
+      <p id="translationText" class="zone-text">—</p>
+    </div>
+
+    <div class="mic-row">
+      <button id="micBtn" class="mic-btn" type="button">🎤 Start</button>
+    </div>
+
+    <div class="text-input-row">
+      <input id="textInput" type="text" placeholder="Type a sentence…" autocomplete="off" />
+      <button id="translateBtn" type="button">Translate</button>
+    </div>
+
+    <div id="errorBanner" class="error-banner hidden"></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/speech-recognition.js"></script>
+  <script src="js/translate.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
