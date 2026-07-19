@@ -1,0 +1,16 @@
+{
+  "name": "belgium-translator-app",
+  "version": "1.0.0",
+  "description": "Live French <-> English translation PWA for English-speaking travelers in Belgium, with voice recognition, text-to-speech, and Claude-powered idiomatic translation.",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
