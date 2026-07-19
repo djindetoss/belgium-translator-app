@@ -17,8 +17,64 @@
   const listenBtn = document.getElementById('listenBtn');
   const autoPlayLabel = document.getElementById('autoPlayLabel');
   const autoPlayToggle = document.getElementById('autoPlayToggle');
+  const quotaBanner = document.getElementById('quotaBanner');
+  const historyList = document.getElementById('historyList');
+  const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
   const synthesizer = new SpeechSynthesizer();
+
+  function formatTime(ts) {
+    return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderHistory() {
+    const items = HistoryManager.getAll();
+    historyList.innerHTML = '';
+
+    if (!items.length) {
+      const empty = document.createElement('li');
+      empty.className = 'history-empty';
+      empty.textContent = 'No translations yet.';
+      historyList.appendChild(empty);
+      return;
+    }
+
+    items.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'history-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'history-meta';
+      meta.textContent = `${item.mode === 'fr-en' ? '🇫🇷 → 🇬🇧' : '🇬🇧 → 🇫🇷'} · ${formatTime(item.timestamp)}`;
+
+      const source = document.createElement('div');
+      source.className = 'history-source';
+      source.textContent = item.source;
+
+      const translation = document.createElement('div');
+      translation.className = 'history-translation';
+      translation.textContent = item.translation;
+
+      li.appendChild(meta);
+      li.appendChild(source);
+      li.appendChild(translation);
+      historyList.appendChild(li);
+    });
+  }
+
+  function updateQuotaBanner() {
+    if (QuotaManager.isAtLimit()) {
+      quotaBanner.textContent = `Daily translation limit reached (${QuotaManager.getLimit()}/day). Please try again tomorrow.`;
+      quotaBanner.className = 'quota-banner quota-blocked';
+    } else if (QuotaManager.isNearLimit()) {
+      quotaBanner.textContent = `${QuotaManager.getCount()} / ${QuotaManager.getLimit()} translations used today.`;
+      quotaBanner.className = 'quota-banner quota-warning';
+    } else {
+      quotaBanner.classList.add('hidden');
+      return;
+    }
+    quotaBanner.classList.remove('hidden');
+  }
 
   function langsForMode(mode) {
     return mode === 'fr-en'
@@ -35,6 +91,12 @@
 
   async function runTranslation(text) {
     if (!text || !text.trim()) return;
+
+    if (QuotaManager.isAtLimit()) {
+      updateQuotaBanner();
+      return;
+    }
+
     sourceText.textContent = text;
     translationText.textContent = '…';
     listenBtn.classList.add('hidden');
@@ -47,6 +109,11 @@
       state.lastTranslation = translation;
       state.lastTargetLang = target;
       listenBtn.classList.remove('hidden');
+
+      QuotaManager.increment();
+      updateQuotaBanner();
+      HistoryManager.add({ mode: state.mode, source: text.trim(), translation });
+      renderHistory();
 
       if (state.mode === 'en-fr' && autoPlayToggle.checked) {
         synthesizer.speak(translation, target);
@@ -139,8 +206,15 @@
     }
   });
 
+  clearHistoryBtn.addEventListener('click', () => {
+    HistoryManager.clear();
+    renderHistory();
+  });
+
   window.addEventListener('offline', () => showError('No internet connection — please try again.'));
 
   updateModeUI();
   updateMicUI();
+  updateQuotaBanner();
+  renderHistory();
 })();

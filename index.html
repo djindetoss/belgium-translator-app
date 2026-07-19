@@ -43,13 +43,24 @@
       <button id="translateBtn" type="button">Translate</button>
     </div>
 
+    <div id="quotaBanner" class="quota-banner hidden"></div>
     <div id="errorBanner" class="error-banner hidden"></div>
+
+    <section class="history-section">
+      <div class="history-header">
+        <h2>History</h2>
+        <button id="clearHistoryBtn" class="clear-history-btn" type="button">Clear history</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
   </main>
 
   <script src="js/config.js"></script>
   <script src="js/speech-recognition.js"></script>
   <script src="js/speech-synthesis.js"></script>
   <script src="js/translate.js"></script>
+  <script src="js/quota.js"></script>
+  <script src="js/history.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
